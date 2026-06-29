@@ -5,13 +5,37 @@ import { useState } from "react";
 export default function Home() {
   const [url, setUrl] = useState("");
   const [shortUrl, setShortUrl] = useState("");
+  const [links, setLinks] = useState<
+  { original: string; short: string }[]
+>([]);
 
   function handleShorten() {
+  if (!url.trim()) {
+    alert("Please enter a URL");
+    return;
+  }
+
+  try {
+    new URL(url);
+  } catch {
+    alert("Please enter a valid URL");
+    return;
+  }
+
   const randomCode = Math.random()
     .toString(36)
     .substring(2, 8);
 
   setShortUrl(`short.ly/${randomCode}`);
+
+  setLinks([  
+  ...links,
+  {
+    original: url,
+    short: `short.ly/${randomCode}`,
+  },
+]);
+setUrl("");
 }
 
   return (
@@ -51,6 +75,37 @@ export default function Home() {
           <p className="mt-4 text-sm text-gray-600">
             Current URL: {url}
           </p>
+          {links.length > 0 && (
+  <div className="mt-6">
+    <h3 className="font-bold mb-2 text-black">
+      Previous Links
+    </h3>
+
+    {links.map((link, index) => (
+      <div
+        key={index}
+        className="border rounded-lg p-3 mb-2"
+      >
+        <p className="text-sm text-gray-600">
+          {link.original}
+        </p>
+
+        <div className="flex justify-between items-center mt-2">
+  <p className="font-bold text-black">
+    {link.short}
+  </p>
+
+  <button
+    onClick={() => navigator.clipboard.writeText(link.short)}
+    className="bg-black text-white px-3 py-1 rounded"
+  >
+    Copy
+  </button>
+</div>  
+      </div>
+    ))}
+  </div>
+)}
         </div>
       </main>
     </>
