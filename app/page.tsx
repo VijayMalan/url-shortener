@@ -9,7 +9,7 @@ export default function Home() {
   { original: string; short: string }[]
 >([]);
 
-  function handleShorten() {
+  async function handleShorten() {
   if (!url.trim()) {
     alert("Please enter a URL");
     return;
@@ -22,22 +22,28 @@ export default function Home() {
     return;
   }
 
-  const randomCode = Math.random()
-    .toString(36)
-    .substring(2, 8);
+  const response = await fetch("/api/shorten", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url }),
+  });
 
-  setShortUrl(`short.ly/${randomCode}`);
+  const data = await response.json();
 
-  setLinks([  
-  ...links,
-  {
-    original: url,
-    short: `short.ly/${randomCode}`,
-  },
-]);
-setUrl("");
+  setShortUrl(data.short);
+
+  setLinks([
+    ...links,
+    {
+      original: data.original,
+      short: data.short,
+    },
+  ]);
+
+  setUrl("");
 }
-
   return (
     <>
       <header className="bg-black text-white p-4">
